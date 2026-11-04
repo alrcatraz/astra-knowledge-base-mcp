@@ -62,7 +62,7 @@ Two-layer knowledge architecture: **LLM Wiki** (curation layer, for humans) +
 ## Before You Begin
 
 - **LLM Wiki** — ask the user where to create it; do not default to `~/wiki`
-- **Astra KB** — MCP server with PostgreSQL backend (`scripts/run.sh`)
+- **Astra KB** — MCP server with PostgreSQL backend (`../../scripts/run.sh`)
 - **Embedding API** — `ASTRA_EMBED_BASE_URL` + `ASTRA_EMBED_API_KEY` +
   `ASTRA_EMBED_MODEL` (no built-in default — set via env or config/embed.conf)
 - **MarkItDown MCP** — document conversion
@@ -120,16 +120,16 @@ Search modes: `hybrid`, `vector`, `fts`, `sag_fast`, `sag_precise`
 ```bash
 cd /path/to/astra-knowledge-base-mcp
 ASTRA_EMBED_BASE_URL=... ASTRA_EMBED_API_KEY=... \
-  python3 scripts/wiki-kb-sync.py           # incremental
-python3 scripts/wiki-kb-sync.py --full       # full resync
-python3 scripts/wiki-kb-sync.py --dry-run    # report only
-python3 scripts/wiki-kb-sync.py --file 入门/概述.md  # single file
+  python3 ../../scripts/wiki-kb-sync.py           # incremental
+python3 ../../scripts/wiki-kb-sync.py --full       # full resync
+python3 ../../scripts/wiki-kb-sync.py --dry-run    # report only
+python3 ../../scripts/wiki-kb-sync.py --file 入门/概述.md  # single file
 ```
 
 ### Realtime watch (automatic, while editing)
 
 ```bash
-python3 scripts/wiki-kb-watch.py --daemon &
+python3 ../../scripts/wiki-kb-watch.py --daemon &
 
 # Log: tail -f /tmp/wiki-kb-watch.log
 # Stop: kill $(cat /tmp/wiki-kb-watch.pid)
@@ -186,15 +186,15 @@ When a KB search returns something worth keeping:
 | Format | Command | Use |
 |--------|---------|-----|
 | **Astra KB** | `wiki-kb-sync.py [--full]` | AI search |
-| **PDF** | `bash scripts/build-pdf.sh` | Print/offline |
+| **PDF** | `bash ../../scripts/build-pdf.sh` | Print/offline |
 | **MkDocs HTML** | `mkdocs build` | Browse |
 
 ### PDF Export
 
 Two components:
-- **Generic template**: `scripts/build-pdf.sh` + `preprocess.py` + `header.tex`
+- **Generic template**: `../../scripts/build-pdf.sh` + `preprocess.py` + `header.tex`
   (from this skill's linked files)
-- **Project config**: `scripts/build-pdf.sh` in the project wiki directory,
+- **Project config**: `../../scripts/build-pdf.sh` in the project wiki directory,
   with `WIKI=`, `OUTPUT=`, `nav_order=` overridden
 
 See project's `AGENTS.md` for exact invocation.
@@ -205,11 +205,11 @@ See project's `AGENTS.md` for exact invocation.
 
 ```bash
 # Daily sync (cron)
-0 6 * * * cd /path && python3 scripts/wiki-kb-sync.py
+0 6 * * * cd /path && python3 ../../scripts/wiki-kb-sync.py
 
 # Realtime watcher (cron @reboot)
 @reboot cd /path && ASTRA_EMBED_BASE_URL=... \
-  python3 scripts/wiki-kb-watch.py --daemon
+  python3 ../../scripts/wiki-kb-watch.py --daemon
 
 # Weekly SAG extraction (cron)
 0 7 * * 1 cd /path && hermes mcp call astra_kb kb_extract --arg kb=<kb>
@@ -218,7 +218,7 @@ See project's `AGENTS.md` for exact invocation.
 ## Health Check
 
 ```bash
-python3 scripts/wiki-kb-sync.py --dry-run
+python3 ../../scripts/wiki-kb-sync.py --dry-run
 ```
 
 Checks: missing pages, stale pages, chunk count drift.
@@ -239,8 +239,8 @@ Checks: missing pages, stale pages, chunk count drift.
 
 ## References
 
-- Sync script: `scripts/wiki-kb-sync.py`
-- Realtime watcher: `scripts/wiki-kb-watch.py`
+- Sync script: `../../scripts/wiki-kb-sync.py`
+- Realtime watcher: `../../scripts/wiki-kb-watch.py`
 - Semantic chunker: `chunking/semantic.py`
 - Server dispatch: `server.py` (kb_add → chunker resolution)
 - Project config: project `AGENTS.md`
