@@ -136,6 +136,18 @@ secret 在 sudo 上下文创建 → 属主 root → 运行用户 `$(cat)` 静默
 - **新 KB 默认 `enabled=false`**，`kb_search` 只搜 enabled=true → 新建后必先 `kb_enable` 才搜得到
 - 测试数据用完 `kb_delete` 清理
 
+### systemd 单元必须自带 uv 的 PATH（实证：停摆 3 天 / 重启计数 5.7 万）
+`astra-kb-mcp.service` → run-sse.sh → run.sh `exec uv run server.py`，而 systemd user
+管理器的 PATH 只有 `/usr/local/...:/usr/...`，任何用户态安装的 uv 都不可见 →
+`exec: uv: not found` (status=127) 无限重启。scripts 与 unit 自身未变，变的是 uv 的
+落点（系统 uv 被移除/更新消失即触发）。**修复 = unit 里加搜索路径（勿硬编码二进制
+路径/版本/store 路径，升级即断）**：
+`Environment="PATH=%h/.local/bin:%h/.guix-profile/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/bin"`
+（`.local/bin` 优先与交互 shell 解析一致，Guix profile 符号链接兜底；`uv self update`
+原地替换与 `guix upgrade` 改链接都不影响该路径）。勿改 `~/.config/environment.d/`——
+它可能是 home-manager(Nix) 符号链接，手改会被覆盖。诊断：`journalctl --user -u
+astra-kb-mcp | grep status=127` + `systemctl --user show-environment | grep PATH`。
+
 ### e2e 最小闭环（实测有效）
 `kb_create(test_kb)` → `kb_add(kb=...)` → `kb_list`（confirm enabled=false）→ `kb_enable(test_kb)` → `kb_search(q)`（命中返回 score）→ `kb_delete(test_kb)`
 
